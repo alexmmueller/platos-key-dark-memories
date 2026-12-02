@@ -18,8 +18,19 @@ if [ ! -d platos-key-dark-memories ]; then
 fi
 cd platos-key-dark-memories
 
-# 2. Python env: the pytorch base image already has torch. Install the rest.
-pip install --no-cache-dir -q -r requirements.txt
+# 2. Python env: the pytorch base image already has torch.
+#    Install transformers stack with --no-deps so pip does NOT replace torch
+#    with a newer CUDA-13 build (that was the 40-min pip stall on the first host).
+pip install --no-cache-dir -q \
+    "regex" "tokenizers>=0.20" "sentencepiece" "pyyaml" \
+    "filelock" "requests" "xxhash" "dill" "multiprocess" \
+    "pyarrow" "pandas" "fsspec" "aiohttp" "packaging" "scipy" "tqdm"
+pip install --no-cache-dir --no-deps -q \
+    "transformers>=4.46,<5" \
+    "datasets>=3.0" \
+    "huggingface_hub>=0.26" \
+    "accelerate>=1.0" \
+    "safetensors>=0.4"
 
 # 3. HF token is passed via vast --env; huggingface_hub picks it up from env.
 if [ -z "${HF_TOKEN:-}" ]; then
